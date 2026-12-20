@@ -1,36 +1,34 @@
-Simple yet complete ML pipeline ready for production.
+# Production-ready ML pipeline
+
+Simple yet complete ML service.
 
 <p>
 <img src="https://img.shields.io/badge/PostgreSQL-316192?style=flat&logo=postgresql&logoColor=white"/>
-<img src="https://img.shields.io/badge/dbt-FF694B?style=flat&logo=dbt&logoColor=white"/>
 <img src="https://img.shields.io/badge/Airflow-017CEE?style=flat&logo=Apache%20Airflow&logoColor=white"/>
 <img src="https://img.shields.io/badge/MLFlow-d9ead3?style=flat&logo=MLFlow&logoColor=blue"/>
 <img src="https://img.shields.io/badge/Docker-404D59?style=flat&logo=docker"/>
-<img src="https://img.shields.io/badge/XGBoost-FFFFFF?style=flat&color=2887D7"/>
 <img src="https://img.shields.io/badge/FastAPI-109989?style=flat&logo=FASTAPI&logoColor=white"/>
 </p>
 
-
-From the [Instacart market basket analysis dataset](https://www.kaggle.com/datasets/psparks/instacart-market-basket-analysis), trains and deploys a XGBoost model to predict the reorder probability for a (user, product) pair. Uses standard best practices such as:
- - Orchestration via Airflow.
- - ELT via DBT.
- - Containerization via Docker.
- - Serving via FastAPI.
-
 <!--
-<img src="https://img.shields.io/badge/Pydantic-aaaaaa?logo=Pydantic" />
-
-## Pipeline
-
-1. Ingest raw data from local csv files into a postgres database.
-2.
-
-Simple ML model served via API
+<img src="https://img.shields.io/badge/dbt-FF694B?style=flat&logo=dbt&logoColor=white"/>
+<img src="https://img.shields.io/badge/XGBoost-FFFFFF?style=flat&color=2887D7"/>
 -->
 
-## Fire it up!
 
-- Download the [Kaggle dataset](https://www.kaggle.com/datasets/psparks/instacart-market-basket-analysis) (six csv files) into the `data/raw/` folder (yep, manually).
+## Overview
+
+From the [Instacart market basket analysis dataset](https://www.kaggle.com/datasets/psparks/instacart-market-basket-analysis), trains and deploys a XGBoost model to predict the reorder probability for a (user, product) pair. Uses industry-standard best practices such as orchestration, ELT, containerization, and API serving.
+
+
+## Installation
+
+Clone the repository and run `uv sync`.
+
+
+## Usage
+
+- Manually download the [Kaggle dataset](https://www.kaggle.com/datasets/psparks/instacart-market-basket-analysis) (six csv files) into the `data/raw/` folder.
 
 - Add these to your `.env`:
   ```bash
@@ -42,6 +40,8 @@ Simple ML model served via API
   AIRFLOW_ADMIN_USER=some_name
   AIRFLOW_ADMIN_PASSWORD=some_password
   ```
+
+  Hint: quickly generate strong passwords with the `secrets` module, e.g. on the terminal: `uv run python -c "import secrets; print(secrets.token_urlsafe(32))"`.
 
 - Open Docker Desktop to start the engine.
 
@@ -72,6 +72,7 @@ Simple ML model served via API
   ```bash
   docker compose exec postgres psql -U airflow_user -d instacart -c "SELECT user_id, product_id FROM dbt_dev.fct_user_product_features LIMIT 1;"
   ```
+  This step would be useful to obtain a valid pair from the feature table.
 
 <!-- http://localhost:8000/docs -->
 <!-- http://localhost:8000/redoc -->
@@ -84,22 +85,74 @@ Simple ML model served via API
   ```
 
 
-## Features
+## Evaluation
 
-- ✅ Postgres (raw data)
-- ✅ Airflow (ingestion DAG, parallel tasks)
-- ✅ dbt (staging → intermediate → marts, with tests + version-controllable models)
-- ✅ XGBoost (trained on dbt's marts output)
-- ✅ FastAPI (serving live predictions from the trained model)
+Metrics on test set: AUC, LogLoss, and accuracy.
 
 
-## Backlog
+## Project structure
 
-- Scheduling (cron).
+```bash
+├───airflow/
+│   ├───dags/
+│   │   ├───dag_ingest_raw.py
+│   │   ├───dag_run_dbt.py
+│   │   └───dag_train_model.py
+│   ├───Dockerfile
+│   └───requirements.txt
+├───api/
+│   ├───static/
+│   │   ├───admin.html
+│   │   └───index.html
+│   ├───Dockerfile
+│   ├───requirements.txt
+│   ├───main.py
+│   └───schemas.py
+├───data/
+│   └───raw/
+├───dbt/
+│   ├───logs/
+│   ├───models/
+│   │   ├───intermediate
+│   │   ├───marts
+│   │   └───staging
+│   ├───dbt_project.yml
+│   ├───package-lock.yml
+│   ├───packages.yml
+│   └───profiles.yml
+├───ml/
+│   ├───models/  # artifacts
+│   └───train.py
+├───mlflow/
+│   └───Dockerfile
+├───postgres/
+│   └───init/
+│       ├───01_create_schemas.sql
+│       ├───02_create_api_reader_role.sh
+│       └───03_create_mlflow_db.sh
+└───docker-compose.yml
+```
+
+
+## Roadmap
+
 - Download using Kaggle API token.
-- Simple frontend to select user and product.
+- Data versioning.
+
 <!--
 - Pydantic
-- DBT
-  - Data versioning
+
+DONE
+- Scheduling (cron).
+- Simple frontend to select user and product.
 -->
+
+
+## Tech stack
+
+- `Postgres`: Raw data SQL database.
+- `Airflow`: Orchestration (ingestion DAG, parallel tasks).
+- `dbt`: ELT (staging → intermediate → marts, with tests + version-controllable models).
+- `Docker`: Containerization with compose.
+- `XGBoost`: ML model trained on dbt's marts output.
+- `FastAPI`: serving live predictions from the trained model.
