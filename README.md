@@ -27,9 +27,26 @@ From the [Instacart market basket analysis dataset](https://www.kaggle.com/datas
 
 <!--C4 Container Level View-->
 ```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    primaryColor: "#eef2ff"
+    primaryTextColor: "#1e293b"
+    primaryBorderColor: "#6366f1"
+    lineColor: "#64748b"
+    secondaryColor: "#f8fafc"
+    tertiaryColor: "#f1f5f9"
+    fontFamily: "ui-sans-serif, system-ui, sans-serif"
+    fontSize: "14px"
+  flowchart:
+    curve: monotoneY
+    nodeSpacing: 45
+    rankSpacing: 55
+---
 flowchart TB
-    User([Client / Admin User])
     Kaggle[(Raw CSV Files<br/>data/raw/)]
+    User([Client / Admin User])
 
     subgraph Docker["Docker Compose Network"]
         Airflow["Apache Airflow<br/>(Scheduler & Webserver)"]
@@ -57,6 +74,23 @@ flowchart TB
 
 <!--Sequence / Pipeline View-->
 ```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    primaryColor: "#eef2ff"
+    primaryTextColor: "#1e293b"
+    primaryBorderColor: "#6366f1"
+    lineColor: "#64748b"
+    secondaryColor: "#f8fafc"
+    tertiaryColor: "#f1f5f9"
+    fontFamily: "ui-sans-serif, system-ui, sans-serif"
+    fontSize: "14px"
+  flowchart:
+    curve: monotoneY
+    nodeSpacing: 45
+    rankSpacing: 55
+---
 sequenceDiagram
     autonumber
     participant AF as Airflow
