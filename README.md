@@ -31,16 +31,10 @@ From the [Instacart market basket analysis dataset](https://www.kaggle.com/datas
 config:
   theme: base
   themeVariables:
-    primaryColor: "#eef2ff"
-    primaryTextColor: "#1e293b"
-    primaryBorderColor: "#6366f1"
-    lineColor: "#64748b"
-    secondaryColor: "#f8fafc"
-    tertiaryColor: "#f1f5f9"
     fontFamily: "ui-sans-serif, system-ui, sans-serif"
     fontSize: "14px"
   flowchart:
-    curve: monotoneY
+    curve: basis
     nodeSpacing: 45
     rankSpacing: 55
 ---
@@ -78,12 +72,6 @@ flowchart TB
 config:
   theme: base
   themeVariables:
-    primaryColor: "#eef2ff"
-    primaryTextColor: "#1e293b"
-    primaryBorderColor: "#6366f1"
-    lineColor: "#64748b"
-    secondaryColor: "#f8fafc"
-    tertiaryColor: "#f1f5f9"
     fontFamily: "ui-sans-serif, system-ui, sans-serif"
     fontSize: "14px"
   flowchart:
