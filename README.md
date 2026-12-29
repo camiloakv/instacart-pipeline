@@ -21,6 +21,63 @@ Simple yet complete ML service.
 From the [Instacart market basket analysis dataset](https://www.kaggle.com/datasets/psparks/instacart-market-basket-analysis), trains and deploys a XGBoost model to predict the reorder probability for a (user, product) pair. Uses industry-standard best practices such as orchestration, ELT, containerization, and API serving.
 
 
+## Architecture
+
+### System container architecture
+
+<!--C4 Container Level View-->
+```mermaid
+flowchart TB
+    User([Client / Admin User])
+    Kaggle[(Raw CSV Files<br/>data/raw/)]
+
+    subgraph Docker["Docker Compose Network"]
+        Airflow["Apache Airflow<br/>(Scheduler & Webserver)"]
+        dbt["dbt Core<br/>(ELT Transformations)"]
+        Postgres[("PostgreSQL<br/>(raw, dbt_dev, mlflow)")]
+        ML["ML Training Job<br/>(XGBoost)"]
+        MLflow["MLflow Server<br/>(Experiment & Model Registry)"]
+        FastAPI["FastAPI Service<br/>(/predict & UI)"]
+    end
+
+    Kaggle -->|1. Ingest| Airflow
+    Airflow -->|2. Load raw tables| Postgres
+    Airflow -->|3. Trigger models| dbt
+    dbt <-->|4. Transform: staging → marts| Postgres
+    Airflow -->|5. Trigger training| ML
+    Postgres -->|6. Read fct_user_product_features| ML
+    ML -->|7. Log metrics & artifacts| MLflow
+    MLflow <-->|Metadata & artifacts| Postgres
+    MLflow -->|8. Load production model| FastAPI
+    Postgres -->|9. Lookup online features| FastAPI
+    User -->|POST /predict| FastAPI
+```
+
+### Orchestration and data lineage
+
+<!--Sequence / Pipeline View-->
+```mermaid
+sequenceDiagram
+    autonumber
+    participant AF as Airflow
+    participant PG as PostgreSQL
+    participant DBT as dbt (staging → marts)
+    participant TR as ml/train.py (XGBoost)
+    participant MLF as MLflow
+    participant API as FastAPI (/predict)
+
+    AF->>PG: dag_ingest_raw: Load 6 Kaggle CSVs into raw schema
+    AF->>DBT: dag_run_dbt: Execute dbt run & dbt test
+    DBT->>PG: Materialize dbt_dev.fct_user_product_features
+    AF->>TR: dag_train_model: Start model training
+    TR->>PG: Query feature mart table
+    TR->>MLF: Log AUC, LogLoss, Accuracy & XGBoost model
+    API->>MLF: Fetch registered model
+    API->>PG: Read user/product features (api_reader_role)
+    API-->>API: Return reorder probability JSON
+```
+
+
 ## Installation
 
 Clone the repository and run `uv sync`.
@@ -155,4 +212,4 @@ DONE
 - `dbt`: ELT (staging → intermediate → marts, with tests + version-controllable models).
 - `Docker`: Containerization with compose.
 - `XGBoost`: ML model trained on dbt's marts output.
-- `FastAPI`: serving live predictions from the trained model.
+- `FastAPI`: Serving live predictions from the trained model.
