@@ -23,7 +23,8 @@ From the [Instacart market basket analysis dataset](https://www.kaggle.com/datas
 
 ## Architecture
 
-### System container architecture
+The following is the static system container level diagram. For a visual breakdown of the Docker containers, Airflow/dbt data lineage, and FastAPI inference flow, see the [System Architecture Documentation](docs/architecture.md).
+
 
 <!--C4 Container Level View-->
 ```mermaid
@@ -69,48 +70,6 @@ flowchart TB
     Postgres -->|9. Lookup online features| FastAPI
     User -->|POST /predict| FastAPI
 ```
-
-### Orchestration and data lineage
-
-<!--Sequence / Pipeline View-->
-```mermaid
----
-config:
-  theme: base
-  themeVariables:
-    primaryColor: "#eef2ff"
-    primaryTextColor: "#1e293b"
-    primaryBorderColor: "#6366f1"
-    lineColor: "#64748b"
-    secondaryColor: "#f8fafc"
-    tertiaryColor: "#f1f5f9"
-    fontFamily: "ui-sans-serif, system-ui, sans-serif"
-    fontSize: "14px"
-  flowchart:
-    curve: monotoneY
-    nodeSpacing: 45
-    rankSpacing: 55
----
-sequenceDiagram
-    autonumber
-    participant AF as Airflow
-    participant PG as PostgreSQL
-    participant DBT as dbt (staging → marts)
-    participant TR as ml/train.py (XGBoost)
-    participant MLF as MLflow
-    participant API as FastAPI (/predict)
-
-    AF->>PG: dag_ingest_raw: Load 6 Kaggle CSVs into raw schema
-    AF->>DBT: dag_run_dbt: Execute dbt run & dbt test
-    DBT->>PG: Materialize dbt_dev.fct_user_product_features
-    AF->>TR: dag_train_model: Start model training
-    TR->>PG: Query feature mart table
-    TR->>MLF: Log AUC, LogLoss, Accuracy & XGBoost model
-    API->>MLF: Fetch registered model
-    API->>PG: Read user/product features (api_reader_role)
-    API-->>API: Return reorder probability JSON
-```
-
 
 ## Installation
 
